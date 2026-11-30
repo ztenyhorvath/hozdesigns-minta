@@ -148,6 +148,8 @@
   var DN=['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'],DS=['V','H','K','Sze','Cs','P','Szo'];
   var MN=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'];
   var t=CK.now(),sel={date:null,slot:null,ppl:2},$=function(id){return document.getElementById(id)};
+  /* Telt ház: ezekre a napokra és időpontokra már nem lehet foglalni (perc éjféltől: 570 = 9:30, 600 = 10:00) */
+  var FULL={'2026-12-09':[570],'2026-12-10':[600],'2026-12-14':[600]};
   var base=new Date(t.date+'T00:00:00Z'),dates=$('dates');
   for(var k=0;k<21;k++){(function(k){
     var d=new Date(base.getTime()+k*864e5),wd=d.getUTCDay(),h=CK.hours(wd);
@@ -165,6 +167,7 @@
     var wd=+sel.date.dataset.wd,h=CK.hours(wd),today=sel.date.dataset.k==='0';
     for(var m=h[0];m<=h[1]-90;m+=30){(function(m){
       var b=document.createElement('button');b.type='button';b.className='sl';b.textContent=CK.fmt(m);b.setAttribute('aria-pressed',sel.slot===m);
+      if((FULL[sel.date.dataset.iso]||[]).indexOf(m)>=0){b.disabled=true;b.title='Telt ház';b.setAttribute('aria-label',CK.fmt(m)+', telt ház');box.appendChild(b);return}
       b.onclick=function(){sel.slot=m;[].forEach.call(box.children,function(x){x.setAttribute('aria-pressed',x===b)});$('kitchenNote').hidden=m<900;sum()};box.appendChild(b);
     })(m)}
   }

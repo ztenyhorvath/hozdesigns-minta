@@ -329,9 +329,9 @@
   /* Beállítások: ár és turnusonkénti szabad helyek (élesben a szerver adja) */
   var PRICE = 5990;
   var SLOTS = [
-    {id:'s1', day:'December 5., szombat', time:'14:00–16:00', free:12},
+    {id:'s1', day:'December 5., szombat', time:'14:00–16:00', free:0, closed:true},
     {id:'s2', day:'December 5., szombat', time:'16:00–18:00', free:12},
-    {id:'s3', day:'December 6., vasárnap', time:'14:00–16:00', free:12},
+    {id:'s3', day:'December 6., vasárnap', time:'14:00–16:00', free:0, closed:true},
     {id:'s4', day:'December 6., vasárnap', time:'16:00–18:00', free:12}
   ];
   /* Teya Pay by Link: gyermekszámonként egy fix összegű link (1 gyermek = 5 990 Ft, 2 = 11 980 Ft …).
@@ -359,7 +359,7 @@
       html += '<div class="tday"><h4>'+d+'</h4>';
       SLOTS.filter(function(s){return s.day===d}).forEach(function(s){
         var full = s.free<=0, low = !full && s.free<=5;
-        var info = full ? 'Betelt' : (low ? 'Már csak '+s.free+' hely' : 'Még '+s.free+' hely');
+        var info = full ? (s.closed ? 'Lezárva' : 'Betelt') : (low ? 'Már csak '+s.free+' hely' : 'Még '+s.free+' hely');
         html += '<button type="button" class="tbtn" data-id="'+s.id+'" aria-pressed="'+(st.slot===s.id)+'"'+(full?' disabled':'')+' aria-label="'+d+', '+s.time+', '+info+'"><b>'+s.time+'</b><span class="'+(low?'low':'')+'">'+info+'</span></button>';
       });
       html += '</div>';
@@ -509,7 +509,7 @@
         var c = [], m, re = /("([^"]|"")*"|[^,]*)(,|$)/g;
         while((m = re.exec(line)) && m[0] !== ''){ c.push(m[1].replace(/^"|"$/g,'').replace(/""/g,'"')); if(!m[3]) break; }
         var id = (c[0]||'').trim(), free = parseInt(c[5],10);
-        SLOTS.forEach(function(s){ if(s.id===id && !isNaN(free)){ s.free = Math.max(0, free); n++; } });
+        SLOTS.forEach(function(s){ if(s.id===id && !s.closed && !isNaN(free)){ s.free = Math.max(0, free); n++; } });
       });
       if(n){ if(st.slot && !selSlot()) st.slot = null; renderSlots(); update(); }
     }).catch(function(){});
