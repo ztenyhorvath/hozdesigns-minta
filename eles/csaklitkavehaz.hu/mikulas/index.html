@@ -342,6 +342,8 @@
      és ugyanez írja a foglalást a „Csáklit – Mikulás-foglalások” táblázatba. A szabad helyek a táblázat
      „Helyek” lapjának közzétett CSV-jéből jönnek (Létszám − visszaigazolt gyermekek). */
   var CONF_URL = 'https://script.google.com/macros/s/AKfycbxsZqNlJQIGubbvlvkDmUTIdpRyNQBnC4B8YrxC81UtnJ8KFbm3ogR8hPSafCK4ZD-t/exec';
+  /* Foglalásnapló (2026-12-02): minden beküldés a „Csáklit – Mikulás-foglalások” táblázat Beérkezett lapjára is bekerül, az e-mailtől függetlenül. */
+  var LOG_URL = 'https://script.google.com/macros/s/AKfycbweITIwxvtyNhaz_eCn30hb27QF6LPIQ59EcQfya-T9thFVGsgxLd_gZv5B83JTknvt/exec';
   var SEATS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSuXYzLVrglZHG3QnNZ6ZUUy0w6GsXYFZx6PpqmzoL5AVMZAwDQFaPGUHLQVzvf-fR6jHD1OMMoYoQw/pub?gid=1452504981&single=true&output=csv';
   [].forEach.call(document.querySelectorAll('.maxk'), function(el){ el.textContent = MAXKIDS; });
   var $ = function(id){return document.getElementById(id)};
@@ -469,6 +471,10 @@
       var bj = JSON.stringify({v:1, id:bid, s:s.id, k:st.kids.map(function(k){ return [k.name.trim(), k.age]; }), p:name, e:email, t:addr, a:total});   /* t: számlázási cím (2026-11-17 előtt telefonszám volt) */
       var b64 = btoa(unescape(encodeURIComponent(bj))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
       p['Visszaigazolás – a befizetés ellenőrzése után nyisd meg'] = CONF_URL + '?d=' + b64;
+    }
+    if(LOG_URL){
+      try{ fetch(LOG_URL, {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({id:bid, turnus:s.day+' '+s.time, n:n, kids:kidsTxt, name:name, email:email, addr:addr, total:fmt(total), conf:p['Visszaigazolás – a befizetés ellenőrzése után nyisd meg']||''})}).catch(function(){}); }catch(e){}
     }
     var btn = $('payBtn'); btn.disabled = true; btn.textContent = 'Foglalás küldése…';
     fetch((window.CK && CK.FORM_ENDPOINT) || 'https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(p)})

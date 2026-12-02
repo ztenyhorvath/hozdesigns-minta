@@ -150,3 +150,21 @@ function confirm(d) {
     lock.releaseLock();
   }
 }
+
+/**
+ * Beérkezett foglalások naplója (2026-12-02): a Mikulás-oldal minden beküldést ide is elküld,
+ * az e-mail-értesítőtől függetlenül, így egy elakadt levél miatt sem vész el foglalás.
+ * Külön webalkalmazás-telepítés: végrehajtás „én”, hozzáférés „bárki” (csak ír a Beérkezett lapra, olvasni nem lehet vele).
+ */
+function doPost(e) {
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sh = ss.getSheetByName('Beérkezett') || ss.insertSheet('Beérkezett');
+    if (sh.getLastRow() === 0) sh.appendRow(['Beérkezett', 'Azonosító', 'Turnus', 'Gyermekek száma', 'Gyermekek', 'Szülő neve', 'E-mail', 'Számlázási cím', 'Fizetendő', 'Visszaigazoló link']);
+    var c = function (x) { x = String(x == null ? '' : x).slice(0, 2000); return /^[=+\-@]/.test(x) ? "'" + x : x; };
+    sh.appendRow([new Date(), c(d.id), c(d.turnus), c(d.n), c(d.kids), c(d.name), c(d.email), c(d.addr), c(d.total), c(d.conf)]);
+  } finally { lock.releaseLock(); }
+  return ContentService.createTextOutput('ok');
+}
