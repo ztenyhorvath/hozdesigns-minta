@@ -34,13 +34,18 @@
     return { d: { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[o.weekday], m: +o.hour * 60 + +o.minute, date: o.year + '-' + o.month + '-' + o.day };
   };
   CK.hours = function (d) { return (d === 0 || d === 6) ? [510, 1080] : [450, 1080]; }; // H–P 7:30–18:00, Szo–V 8:30–18:00
+  /* Ünnepi nyitvatartás (Luca, 2026-12-14): null = zárva, [nyitás, zárás] percben */
+  CK.SPEC = { '2026-12-24': null, '2026-12-25': null, '2026-12-26': null, '2026-12-27': null, '2026-12-28': [510, 1080], '2026-12-31': [450, 900], '2027-01-01': null };
+  CK.hoursOn = function (iso, d) { return Object.prototype.hasOwnProperty.call(CK.SPEC, iso) ? CK.SPEC[iso] : CK.hours(d); };
+  CK.isoAdd = function (iso, k) { return new Date(new Date(iso + 'T00:00:00Z').getTime() + k * 864e5).toISOString().slice(0, 10); };
   CK.fmt = function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); };
   var t = CK.now();
   (function () {
-    var h = CK.hours(t.d), txt, open = false;
-    if (t.m >= h[0] && t.m < h[1]) { open = true; txt = 'Most nyitva, ' + CK.fmt(h[1]) + '-ig'; }
-    else if (t.m < h[0]) txt = 'Ma ' + CK.fmt(h[0]) + '-tól nyitunk';
-    else txt = 'Holnap ' + CK.fmt(CK.hours((t.d + 1) % 7)[0]) + '-tól nyitunk';
+    var h = CK.hoursOn(t.date, t.d), txt, open = false;
+    var next = function () { for (var k = 1; k < 10; k++) { var iso = CK.isoAdd(t.date, k), hh = CK.hoursOn(iso, (t.d + k) % 7); if (hh) return (k === 1 ? 'Holnap ' : ['Vasárnap', 'Hétfőn', 'Kedden', 'Szerdán', 'Csütörtökön', 'Pénteken', 'Szombaton'][(t.d + k) % 7] + ' ') + CK.fmt(hh[0]) + '-tól nyitunk'; } return 'Zárva'; };
+    if (h && t.m >= h[0] && t.m < h[1]) { open = true; txt = 'Most nyitva, ' + CK.fmt(h[1]) + '-ig'; }
+    else if (h && t.m < h[0]) txt = 'Ma ' + CK.fmt(h[0]) + '-tól nyitunk';
+    else txt = (h ? '' : 'Ma zárva. ') + next();
     document.querySelectorAll('[data-open-status]').forEach(function (el) {
       el.classList.toggle('is-open', open);
       el.innerHTML = '<i></i><span>' + txt + '</span>';
