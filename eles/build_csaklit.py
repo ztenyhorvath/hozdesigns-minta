@@ -7,7 +7,7 @@ SRC = 'minta/csaklit'; DST = 'eles/csaklitkavehaz.hu'
 PAGES = ['index.html', 'etlap/index.html', 'heti-menu/index.html', 'cukraszda/index.html', 'rendezvenyek/index.html',
          'rolunk/index.html', 'galeria/index.html', 'kapcsolat/index.html', 'asztalfoglalas/index.html',
          'adatkezeles/index.html', 'mikulas/index.html']
-COPY = ['assets/site.css', 'sitemap.xml', 'mikulas/plakat.jpg', 'mikulas/plakat-900.jpg']
+COPY = ['assets/site.css', 'assets/site.js', 'sitemap.xml', 'mikulas/plakat.jpg', 'mikulas/plakat-900.jpg']
 out = []
 for p in PAGES:
     s = open(os.path.join(SRC, p), encoding='utf-8').read()

@@ -4,7 +4,8 @@ A szerver cronja (`/usr/local/bin/hz-sync.sh <mappa> <webgyökér>`, 5 percenké
 felsorolt fájlokat másolja a webgyökérbe. Csak ami a listán van; törlés nincs, az eredeti egyszer `.bak-orig`-ba mentődik.
 
 - `csaklitkavehaz.hu/` → a Csáklit szerverén (Teoflora droplet, `ssh root@csaklitkavehaz.hu`); a webgyökeret a szkript az nginx-konfigból keresi ki. Telepítve: 2026-11-13 12:06, cron 5 percenként.
-  - **Az éles oldal minden fájlja a mintából épül:** `python3 eles/build_csaklit.py` (a felső bemutató sáv és a noindex nélkül), ez írja a files.txt-t is. Előtte ellenőrizve (2026-11-13): az éles oldalak bájtra egyeztek a minta „sáv és noindex nélküli” változatával.
+  - **Az éles oldal minden fájlja a mintából épül:** `python3 eles/build_csaklit.py` (a felső bemutató sáv és a noindex nélkül), ez írja a files.txt-t is.
+  - 2026-12-22: az `assets/site.js` addig kimaradt a listából, ezért a 12-14-i ünnepi frissítés óta a szerveren régi site.js futott, és az asztalfoglalás napjai nem jelentek meg (`CK.hoursOn` hiányzott). Most már a site.js is a listán van; site.js-módosításkor a `?v=` jelet is át kell írni. Előtte ellenőrizve (2026-11-13): az éles oldalak bájtra egyeztek a minta „sáv és noindex nélküli” változatával.
   - Mikulás-program: 2026-11-13 13:28 óta nyilvános, menüpont minden oldalon (a felhasználó: „legyen egy menüpont zöld piros … mikulás színekkel”), sitemapben is.
 - `teoflora.hu/` → a Teoflora weboldal (ugyanazon a dropleten). Egyetlen önálló `index.html` (képek base64-ben). Forrás: a projektmappa `elesites/index.html`-je.
   - 2026-11-15: téli frissítés (téli kezdőkép, 11.20. Őszi alkotóműhely, 11.21. Mikulásváró, 12.05. Karácsonyváró kinusaiga plakátokkal, Instagram-link, lejárt októberi dátumok törölve).
